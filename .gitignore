@@ -1,0 +1,17 @@
+# 构建产物
+dist/
+
+# Agent / 会话状态
+.mimosa/
+
+# macOS
+.DS_Store
+
+# 日志
+*.log
+
+# 样本设计稿（大文件，不入库；校验时用本地文件）
+*.ai
+
+# ZCode 会话计划
+.zcode/

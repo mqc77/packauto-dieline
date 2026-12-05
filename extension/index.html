@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>PackAuto 八边封袋自动排版</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+    <header>
+        <div class="title">八边封袋自动排版</div>
+        <div class="sub">Illustrator 2020 · 参数实时生成刀模</div>
+    </header>
+
+    <div class="preset-row">
+        <label for="preset">预设规格</label>
+        <select id="preset">
+            <option value="sample">135×260 成品（侧/底 75，样本）</option>
+            <option value="big">270×380 成品（侧/底 90，示例）</option>
+            <option value="custom">自定义</option>
+        </select>
+    </div>
+
+    <div class="section-title">袋型参数（mm）</div>
+    <div class="grid">
+        <div class="field">
+            <label for="W">袋宽 W</label>
+            <div class="input"><input id="W" type="number" step="0.1" min="1" value="135"><span>mm</span></div>
+        </div>
+        <div class="field">
+            <label for="Hd">袋身刀模高</label>
+            <div class="input"><input id="Hd" type="number" step="0.1" min="1" value="265"><span>mm</span></div>
+        </div>
+        <div class="field">
+            <label for="D">侧深 D</label>
+            <div class="input"><input id="D" type="number" step="0.1" min="1" value="75"><span>mm</span></div>
+        </div>
+        <div class="field">
+            <label for="B">底深 B</label>
+            <div class="input"><input id="B" type="number" step="0.1" min="1" value="75" disabled><span>mm</span></div>
+        </div>
+        <div class="field">
+            <label for="S">封边内缩 S</label>
+            <div class="input"><input id="S" type="number" step="0.1" min="0" value="10"><span>mm</span></div>
+        </div>
+        <div class="field">
+            <label for="X">侧片顶部下移</label>
+            <div class="input"><input id="X" type="number" step="0.1" min="0" value="68.5"><span>mm</span></div>
+        </div>
+        <div class="field">
+            <label for="Z">拉链区高</label>
+            <div class="input"><input id="Z" type="number" step="0.1" min="0" value="12"><span>mm</span></div>
+        </div>
+        <div class="field">
+            <label for="G">底片间距</label>
+            <div class="input"><input id="G" type="number" step="0.1" min="0" value="0"><span>mm</span></div>
+        </div>
+        <div class="field">
+            <label for="R">前后片圆角</label>
+            <div class="input"><input id="R" type="number" step="0.1" min="0" value="3"><span>mm</span></div>
+        </div>
+        <div class="field">
+            <label for="K">四周出血</label>
+            <div class="input"><input id="K" type="number" step="0.1" min="0" value="4.5"><span>mm</span></div>
+        </div>
+    </div>
+
+    <div class="check-row">
+        <label><input id="linkBD" type="checkbox" checked> 底深 = 侧深</label>
+        <label><input id="handle" type="checkbox" checked> 提手孔</label>
+    </div>
+
+    <div class="grid triple" id="handleRow">
+        <div class="field">
+            <label for="handleW">孔宽</label>
+            <div class="input"><input id="handleW" type="number" step="0.1" min="1" value="70"><span>mm</span></div>
+        </div>
+        <div class="field">
+            <label for="handleH">孔高</label>
+            <div class="input"><input id="handleH" type="number" step="0.1" min="1" value="20"><span>mm</span></div>
+        </div>
+        <div class="field">
+            <label for="handleTop">距顶</label>
+            <div class="input"><input id="handleTop" type="number" step="0.1" min="0" value="10"><span>mm</span></div>
+        </div>
+    </div>
+
+    <div class="calc">
+        <div class="calc-item"><span>刀模</span><b id="dieSize">—</b></div>
+        <div class="calc-item"><span>画板</span><b id="artSize">—</b></div>
+        <div class="calc-item"><span>侧片高</span><b id="sideH">—</b></div>
+    </div>
+
+    <div id="status" class="status">初始化中…</div>
+
+    <div class="actions">
+        <button id="draw" class="primary">生成 / 更新</button>
+        <button id="newDoc">新建文档</button>
+    </div>
+
+    <footer>
+        洋红实线 = 刀模/封边线 · 绿虚线 = 出血边界<br>
+        袋身刀模高 = 成品高 + 顶部余量（样本 260 → 265）
+    </footer>
+</div>
+<script src="js/CSInterface.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
