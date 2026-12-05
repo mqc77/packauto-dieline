@@ -28,16 +28,19 @@ docs/params.md        几何口径与样本校准记录
 dist/                 构建产物
 ```
 
-## 构建（macOS 交叉编译）
+## 构建（macOS / Windows）
 
-依赖：Node 18+、NSIS 3.x（`makensis`，本机已装 3.12）。
+依赖：Node 18+、NSIS 3.x（`makensis`）。
+
+- **Windows**：把便携版 NSIS 解压到 `tools/nsis/`（存在 `tools/nsis/makensis.exe` 即可），或安装 NSIS 后加入 PATH；也可用环境变量 `MAKENSIS` 指定路径。
+- **macOS**：`brew install makensis`，或确保 `makensis` 在 PATH 中。
 
 ```bash
 node tools/test_geometry.js      # 几何回归测试
-node tools/build_dist.js         # 生成 dist/PackAuto-Setup-1.0.0.exe
+node tools/build_dist.js         # 生成 dist/PackAuto-Setup-1.0.0.exe 和 -admin.exe
 ```
 
-安装包为用户级安装（`RequestExecutionLevel user`），不需要管理员权限。
+`build_dist.js` 会先复制扩展并给 `.jsx` 写 UTF-8 BOM，再用 `-INPUTCHARSET UTF8` 编译两个 NSIS 脚本（用户级 + 系统级）。`tools/nsis/` 不入库。
 
 ## Windows 安装与使用
 
@@ -47,7 +50,11 @@ node tools/build_dist.js         # 生成 dist/PackAuto-Setup-1.0.0.exe
    - `dist/PackAuto-Setup-1.0.0-admin.exe`：系统级安装（需管理员/UAC），装到 `C:\Program Files (x86)\Common Files\Adobe\CEP\extensions`，用于中文用户名路径导致面板空白的情况
 3. 重启 Illustrator
 4. 打开：**窗口 > 扩展功能 > 自动排版**
-5. 输入参数，点击“生成 / 更新”；之后修改任意参数会自动重绘
+5. 选择“生成到”：
+   - **当前文档（默认）**：以当前打开的 .ai 为底稿，只删除/重绘 `PA_` 图层，其他图层、画板内容全部保留；优先扫描现有闭合轮廓，若联合外框与刀模尺寸一致则自动对齐到原刀模位置，否则贴当前画板左下角；出血线画在刀模外，适合“设计完后再加出血”的流程
+   - **专用 PA 文档**：自动复用已生成的 PA 文档（重启 AI 后按 `PA_` 图层识别），没有则新建；画板 = 刀模 + 2K
+6. 输入参数，点击“生成 / 更新”；之后修改任意参数会自动重绘
+7. “新建文档”按钮会在任何模式下强制新建一个专用 PA 文档
 
 安装器写入：
 

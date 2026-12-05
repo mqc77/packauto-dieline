@@ -90,6 +90,33 @@ var bleed = bbox(r.layers.bleed[0]);
 near(bleed.w, 429);
 near(bleed.h, 349);
 
+// trim 布局（当前文档 / 设计完再出血）：刀模贴画板左下角，出血线在画板外
+var trim = geo.build({ layout: "trim" });
+assert.strictEqual(trim.ok, true);
+near(trim.calc.totalW, 420);
+near(trim.calc.totalH, 340);
+near(trim.calc.bodyX, 0);
+near(trim.calc.bodyY, 75);
+near(trim.calc.frontX, 75);
+near(trim.calc.sideH, 196.5);
+var trimFront = findBox(trim.layers.dieline, 135, 265);
+assert.ok(trimFront, "trim 布局未找到前片");
+near(trimFront.x0, 75);
+near(trimFront.y0, 75);
+var trimBottom = null;
+for (i = 0; i < trim.layers.dieline.length; i++) {
+    b = bbox(trim.layers.dieline[i]);
+    if (Math.abs(b.w - 135) < 0.1 && Math.abs(b.h - 75) < 0.1) trimBottom = b;
+}
+assert.ok(trimBottom, "trim 布局未找到底片");
+near(trimBottom.x0, 75);
+near(trimBottom.y0, 0);
+var trimBleed = bbox(trim.layers.bleed[0]);
+near(trimBleed.x0, -4.5);
+near(trimBleed.y0, -4.5);
+near(trimBleed.w, 429);
+near(trimBleed.h, 349);
+
 // 参数校验：B != D 给出警告
 var warn = geo.build({ B: 70 });
 assert.strictEqual(warn.ok, true);

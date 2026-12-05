@@ -21,6 +21,14 @@
         </select>
     </div>
 
+    <div class="preset-row">
+        <label for="target">生成到</label>
+        <select id="target">
+            <option value="current">当前文档（保留原内容，只替换 PA_ 图层）</option>
+            <option value="new">专用 PA 文档（新建/复用）</option>
+        </select>
+    </div>
+
     <div class="section-title">袋型参数（mm）</div>
     <div class="grid">
         <div class="field">
@@ -87,7 +95,7 @@
 
     <div class="calc">
         <div class="calc-item"><span>刀模</span><b id="dieSize">—</b></div>
-        <div class="calc-item"><span>画板</span><b id="artSize">—</b></div>
+        <div class="calc-item"><span>含出血画板</span><b id="artSize">—</b></div>
         <div class="calc-item"><span>侧片高</span><b id="sideH">—</b></div>
     </div>
 
@@ -99,7 +107,8 @@
     </div>
 
     <footer>
-        洋红实线 = 刀模/封边线 · 绿虚线 = 出血边界<br>
+        洋红实线 = 刀模/封边线 · 绿虚线 = 出血参考<br>
+        当前文档：刀模贴画板左下角，设计完再加出血；专用 PA 文档：画板含出血<br>
         袋身刀模高 = 成品高 + 顶部余量（样本 260 → 265）
     </footer>
 </div>

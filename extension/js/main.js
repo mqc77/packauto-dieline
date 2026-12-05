@@ -66,6 +66,7 @@
         var D = num("D");
         var link = $("linkBD").checked;
         return {
+            target: ($("target") && $("target").value) || "current",
             W: num("W"),
             Hd: num("Hd"),
             D: D,
@@ -97,6 +98,15 @@
         $("artSize").textContent = c.artW.toFixed(1) + " × " + c.artH.toFixed(1);
         $("sideH").textContent = c.sideH.toFixed(1);
         var text = "已生成：" + (d.docName || "PA 文档");
+        if (d.target === "current") {
+            if (d.align === "die") {
+                text += "（已自动对齐现有刀模）";
+            } else if (d.layout === "trim") {
+                text += "（按画板左下角对齐，出血后加）";
+            } else {
+                text += "（按含出血画板对齐）";
+            }
+        }
         var kind = "ok";
         if (d.warnings && d.warnings.length) {
             text += "（" + d.warnings.join("；") + "）";
@@ -177,6 +187,19 @@
         $("preset").addEventListener("change", function () {
             applyPreset(this.value);
         });
+        var targetSel = $("target");
+        if (targetSel) {
+            try {
+                var savedTarget = window.localStorage.getItem("packauto.target");
+                if (savedTarget === "current" || savedTarget === "new") {
+                    targetSel.value = savedTarget;
+                }
+            } catch (e) {}
+            targetSel.addEventListener("change", function () {
+                try { window.localStorage.setItem("packauto.target", targetSel.value); } catch (e) {}
+                schedule();
+            });
+        }
         $("draw").addEventListener("click", function () {
             push(false);
         });

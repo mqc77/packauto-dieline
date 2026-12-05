@@ -113,6 +113,10 @@ var PackAutoGeo = (function () {
         var handleW = toNum(p.handleW, DEFAULTS.handleW);
         var handleH = toNum(p.handleH, DEFAULTS.handleH);
         var handleTop = toNum(p.handleTop, DEFAULTS.handleTop);
+        // bleed：刀模内缩 K，画板 = 刀模 + 2K（专用 PA 文档）
+        // trim ：刀模贴画板左下角，出血线画在画板外（已有设计稿，设计完再加出血）
+        var layout = (p.layout === "trim") ? "trim" : "bleed";
+        var off = layout === "trim" ? 0 : K;
 
         var errors = [], warnings = [];
 
@@ -146,14 +150,14 @@ var PackAutoGeo = (function () {
         var artW = totalW + 2 * K;
         var artH = totalH + 2 * K;
 
-        var bodyX = K;
-        var bodyY = K + B + G;          // 袋身条左下
+        var bodyX = off;
+        var bodyY = off + B + G;         // 袋身条左下
         var sideRx = bodyX;             // 右侧片（展开图最左）
         var frontX = bodyX + D;         // 前片
         var sideLx = frontX + W;        // 左侧片
         var backX = sideLx + D;         // 后片
         var bottomX = frontX;           // 底片位于前片正下方
-        var bottomY = K;
+        var bottomY = off;
         var sideH = Hd - X;
         var zipY = bodyY + Hd - X;      // 侧片顶线 / 拉链区下沿
 
@@ -196,17 +200,22 @@ var PackAutoGeo = (function () {
             dieline.push(poly(roundRectPts(hx2, hy, handleW, handleH, handleH / 2)));
         }
 
-        // ---- 出血边界（画板四周）----
-        bleed.push(poly(rectPts(0, 0, artW, artH)));
+        // ---- 出血边界（bleed：画板四周；trim：刀模外 K，供后续加出血）----
+        if (layout === "trim") {
+            bleed.push(poly(rectPts(-K, -K, totalW + 2 * K, totalH + 2 * K)));
+        } else {
+            bleed.push(poly(rectPts(0, 0, artW, artH)));
+        }
 
         // ---- 标注：顶部总宽与分片宽 ----
-        var dimY = artH + 6;
+        var dieTop = off + totalH;
+        var dimY = dieTop + K + 6;
+        var segY = dieTop + K + 15;
         annLines.push({ x1: bodyX, y1: dimY, x2: bodyX + totalW, y2: dimY });
         annLines.push({ x1: bodyX, y1: dimY - 1.5, x2: bodyX, y2: dimY + 1.5 });
         annLines.push({ x1: bodyX + totalW, y1: dimY - 1.5, x2: bodyX + totalW, y2: dimY + 1.5 });
         annTexts.push({ text: "展开总宽 " + fmt(totalW), x: bodyX + totalW / 2, y: dimY + 2.5, size: 3.5, align: "center" });
 
-        var segY = artH + 15;
         annLines.push({ x1: bodyX, y1: segY, x2: bodyX + totalW, y2: segY });
         var segs = [
             [bodyX, D, "侧 " + fmt(D)],
@@ -222,15 +231,18 @@ var PackAutoGeo = (function () {
         annLines.push({ x1: bodyX + totalW, y1: segY - 1.5, x2: bodyX + totalW, y2: segY + 1.5 });
 
         // ---- 标注：左侧总高 ----
-        var dimX = K - 4;
-        annLines.push({ x1: dimX, y1: K, x2: dimX, y2: K + totalH });
-        annLines.push({ x1: dimX - 1.5, y1: K, x2: dimX + 1.5, y2: K });
-        annLines.push({ x1: dimX - 1.5, y1: K + totalH, x2: dimX + 1.5, y2: K + totalH });
-        annTexts.push({ text: "总高 " + fmt(totalH), x: dimX - 2, y: K + totalH / 2, size: 3.5, align: "right" });
+        var dimX = off - 4;
+        annLines.push({ x1: dimX, y1: off, x2: dimX, y2: off + totalH });
+        annLines.push({ x1: dimX - 1.5, y1: off, x2: dimX + 1.5, y2: off });
+        annLines.push({ x1: dimX - 1.5, y1: off + totalH, x2: dimX + 1.5, y2: off + totalH });
+        annTexts.push({ text: "总高 " + fmt(totalH), x: dimX - 2, y: off + totalH / 2, size: 3.5, align: "right" });
 
         // ---- 标注：关键内尺寸与图例 ----
         annTexts.push({ text: "袋身 " + fmt(W) + "×" + fmt(Hd) + "  侧/底 " + fmt(D) + "  封边 " + fmt(S) + "  出血 " + fmt(K), x: bodyX, y: -6, size: 3, align: "left" });
-        annTexts.push({ text: "洋红实线 = 刀模/封边线　绿虚线 = 出血边界（画板边缘）", x: bodyX, y: -10, size: 3, align: "left" });
+        annTexts.push({
+            text: "洋红实线 = 刀模/封边线　" + (layout === "trim" ? "绿虚线 = 刀模外 " + fmt(K) + "mm 出血参考" : "绿虚线 = 出血边界（画板边缘）"),
+            x: bodyX, y: -10, size: 3, align: "left"
+        });
 
         return {
             ok: true,

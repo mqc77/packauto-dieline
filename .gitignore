@@ -1,6 +1,9 @@
 # 构建产物
 dist/
 
+# 本地 Windows 打包工具（NSIS 便携版，不入库）
+tools/nsis/
+
 # Agent / 会话状态
 .mimosa/
 
