@@ -2,7 +2,7 @@
  * 八边封袋展开几何引擎（纯 ES3）
  * 可在 Illustrator ExtendScript 与 Node 中运行，不依赖任何宿主 API。
  * 输出坐标单位：mm，原点为画板左下角，y 轴向上。
- * 几何口径见 docs/params.md（基于样本 261204蛋白粉135x260+751kg.ai 实测）。
+ * 几何口径见 docs/params.md（基于典型八边封袋 135×260+75 样本实测）。
  */
 var PackAutoGeo = (function () {
     var VERSION = "1.0.0";

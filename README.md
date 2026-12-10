@@ -1,32 +1,106 @@
-# PackAuto — Illustrator 八边封袋自动排版
+# PackAuto Dieline
 
-Windows + Illustrator 2020 一键安装面板：输入袋型参数，实时在画布生成八边封展开刀模（刀模线、封边线、拉链区线、提手孔、出血边界、尺寸标注），不生成中间文件、不切换软件。
+**Parametric eight-side-seal pouch dieline generator for Adobe Illustrator.**
+
+输入袋型参数，实时在 Illustrator 画布生成八边封袋展开图：刀模线、封边线、拉链区、提手孔、出血边界与尺寸标注。不生成中间文件，不切换软件。
+
+![八边封展开图预览](docs/assets/preview.svg)
+
+[![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![Illustrator](https://img.shields.io/badge/Illustrator-2020%20%7C%202021-FF9A00)
+![CEP](https://img.shields.io/badge/Adobe%20CEP-9%20%7C%2010%20%7C%2011-2d6cdf)
+![Platform](https://img.shields.io/badge/platform-Windows-0078D6)
+
+## 背景
+
+软包装制版时，八边封袋的展开图需要反复手工调整：袋身条、底片、封边宽度、拉链区、提手孔、出血、尺寸标注。尺寸一改，整张图重画。
+
+本项目把展开规则参数化，做成 Illustrator 内嵌面板：改一个数字，刀模图实时更新。
+
+## 功能
+
+- 参数化八边封展开：袋宽、刀模高、侧深/底深、封边、侧片顶部下移、拉链区、底片间距、圆角、出血
+- 实时重绘：参数变化 450ms 防抖后直接更新当前画布
+- 两种生成目标：
+  - **当前文档**：只删除/重绘 `PA_` 图层，保留原设计稿；优先扫描现有闭合轮廓，尺寸一致时自动对齐原刀模
+  - **专用 PA 文档**：自动复用或新建，画板 = 刀模 + 2×出血
+- 分层输出，刀模线使用专色：
+  - `PA_Dieline` 刀模/封边线（洋红实线）
+  - `PA_Crease` 压痕线（预留）
+  - `PA_Bleed` 出血边界（绿色虚线）
+  - `PA_Annotation` 尺寸与图例
+  - `PA_Artwork` 空白设计层，重绘时保留
+- 生成图层自动锁定，避免误改
+- 一键安装（NSIS），支持用户级与系统级安装
 
 ## 技术架构
 
-- **CEP 9 面板**（HTML/CSS/JS）内嵌 Illustrator，参数变化 450ms 防抖后调用 ExtendScript
-- **ExtendScript 引擎**分两层：`geometry.jsx` 纯几何（Node 可单测）、`main.jsx` 负责 AI 文档/图层/路径/画板
-- **不使用官方 MCP**：Illustrator 内置 MCP 仅 Beta 30.4+，本地 MCP 集成 2027 年才 private beta，均不适用于 AI 2020
-- **不接入模型 API**（一期）：几何必须确定性生成；二期如需自然语言，只做“NL → 参数 JSON”解析层
+```mermaid
+flowchart LR
+  UI[CEP Panel<br/>HTML / CSS / JS] -->|CSInterface.evalScript| GEO[geometry.jsx<br/>纯几何引擎]
+  GEO --> DRAW[main.jsx<br/>Illustrator DOM]
+  DRAW --> L1[PA_Dieline]
+  DRAW --> L2[PA_Crease]
+  DRAW --> L3[PA_Bleed]
+  DRAW --> L4[PA_Annotation]
+```
 
-## 目录结构
+- **面板层**：CEP 9 扩展，原生 HTML/CSS/JS，无前端框架
+- **通信层**：`CSInterface.evalScript`，参数与返回值双向 `encodeURIComponent`，兼容中文路径
+- **几何层**：`geometry.jsx` 为纯 ES3 函数，不依赖 Illustrator DOM，可在 Node 中直接单测
+- **绘制层**：`main.jsx` 负责文档、画板、图层、路径、文字与专色
+
+### 为什么是 CEP 9，而不是 UXP / MCP
+
+| 方案 | 结论 |
+|---|---|
+| CEP 9 / CSXS.9 | **采用**。Illustrator 2020 唯一稳定面板方案；2021 对应 CEP 10/11，向后兼容 |
+| UXP | Illustrator 2020 不支持，UXP 官方目标 2027 年才 GA |
+| 官方 MCP | 内置 MCP 仅 Illustrator Beta 30.4+，且偏“分析/批处理已有文档”；本地 MCP 集成 2027 年才进入 private beta |
+| Firefly Illustrator API | 异步云端作业，无法实时反映本机画布 |
+| 模型 API | 一期不接入：几何必须确定性生成，模型只适合作为参数解析层（Roadmap） |
+
+## 参数模型
+
+| 参数 | 默认 | 说明 |
+|---|---|---|
+| `W` | 135 | 前/后片宽（含立封） |
+| `Hd` | 265 | 袋身刀模高（含顶部封口余量，不是成品高） |
+| `D` | 75 | 侧片宽（含封边） |
+| `B` | 75 | 底片高（含封边），八边封要求 `B = D` |
+| `S` | 10 | 封边内缩宽 |
+| `X` | 68.5 | 侧片顶部下移量（拉链/上开口区） |
+| `Z` | 12 | 拉链区高 |
+| `G` | 0 | 袋身与底片间距 |
+| `R` | 3 | 前/后片圆角 |
+| `K` | 4.5 | 四周出血 |
+
+计算式：
 
 ```
-extension/            CEP 9 扩展（安装到用户级 CEP 目录）
-  CSXS/manifest.xml   CSXS 9.0，菜单名“自动排版”
-  index.html          参数面板
-  js/main.js          面板逻辑、evalScript 调用
-  js/CSInterface.js   Adobe 官方库
-  jsx/geometry.jsx    八边封几何引擎（纯 ES3）
-  jsx/main.jsx        AI 绘制层
-tools/
-  analyze_sample.py   样本 AI 只读解析（PyMuPDF）
-  test_geometry.js    Mac 上几何回归测试
-  build_dist.js       复制扩展（.jsx 加 BOM）+ 调 makensis 打包
-installer/packauto.nsi NSIS 安装/卸载脚本
-docs/params.md        几何口径与样本校准记录
-dist/                 构建产物
+刀模宽 = 2 × (W + D)
+刀模高 = Hd + G + B
+画板   = 刀模 + 2 × K
+侧片高 = Hd − X
 ```
+
+详细口径与实测依据见 [docs/params.md](docs/params.md)。
+
+## 生成目标与对齐
+
+- **当前文档（trim）**：优先扫描非 `PA_` 图层上闭合路径的联合外框；若尺寸与刀模一致，自动对齐到原刀模位置，否则贴当前画板左下角。`K` 只作为刀模外的出血参考线，不改变画板，适合“设计完再出血”的流程。重复生成只删除 `PA_` 图层。
+- **专用 PA 文档（bleed）**：刀模内缩 `K`，画板 = 刀模 + `2K`。
+- 当前文档的画板尺寸恰好为 `刀模 + 2K` 且未找到原刀模轮廓时，按 bleed 方式对齐；为 `刀模` 尺寸时按 trim 对齐；其他尺寸按画板左下角对齐并给出提示。
+
+## 设计取舍
+
+基于真实刀版样本反推，而不是套用通用行业公式：
+
+- **封边内缩，不外加宽**：膜宽 = `2(W + D)`，封边 10mm 在成品尺寸内
+- **底片与袋身连刀**：`G = 0`
+- **不画 45° 三角折线**：折角由制袋机完成，刀模图不表达
+- **出血用画板外扩或刀模外参考线**：Illustrator 的文档 bleed 属性不可脚本写入
+- **`PA_Artwork` 与当前文档内容保留**：重绘只清理生成图层
 
 ## 构建（macOS / Windows）
 
@@ -65,54 +139,47 @@ node tools/build_dist.js         # 生成 dist/PackAuto-Setup-1.0.0.exe 和 -adm
 
 > 面板出现但内容空白：先彻底退出 AI 再启动；仍空白且 Windows 用户名含中文，改用 admin 版；浏览器能打开 `index.html` 说明文件正常，问题在 CEP 加载路径。
 
-## 参数口径（重要）
+## 开发
 
-| 参数 | 默认 | 说明 |
-|---|---|---|
-| 袋宽 W | 135 | 前/后片宽（含立封） |
-| 袋身刀模高 | 265 | **不是成品高**；样本文件名 260 为成品高，刀模高 265（顶部 5mm 封口余量） |
-| 侧深 D / 底深 B | 75 / 75 | 八边封要求 B = D，面板默认联动，不等时警告 |
-| 封边内缩 S | 10 | 封边在成品尺寸内，**不外加膜宽** |
-| 侧片顶部下移 X | 68.5 | 侧片顶到袋身顶（拉链/上开口区） |
-| 拉链区高 Z | 12 | 前/后片 3 条横线（0 / +6 / +12） |
-| 底片间距 G | 0 | 样本为连刀 |
-| 前后片圆角 R | 3 | 侧片、底片为直角 |
-| 四周出血 K | 4.5 | 画板 = 刀模 + 2K |
-
-计算式：
+### 目录
 
 ```
-刀模宽 = 2 × (W + D)
-刀模高 = 袋身刀模高 + G + B
-画板   = 刀模 + 2 × 出血
-侧片高 = 袋身刀模高 − X
+extension/            CEP 9 扩展
+  CSXS/manifest.xml   CSXS 9.0，菜单“自动排版”
+  index.html          参数面板
+  js/main.js          UI 与 evalScript 调用
+  jsx/geometry.jsx    纯几何引擎（可在 Node 单测）
+  jsx/main.jsx        Illustrator 绘制层
+tools/
+  test_geometry.js    几何回归测试
+  render_preview.js   渲染 README 预览 SVG
+  build_dist.js       复制扩展 + 调 makensis 打包
+  analyze_sample.py   只读解析样本刀版（PyMuPDF）
+  nsis/               NSIS 便携版（不入库）
+installer/            NSIS 安装/卸载脚本
+docs/params.md        几何口径与样本校准记录
 ```
 
-完整实测依据见 [docs/params.md](docs/params.md)。
+## Roadmap
 
-## 生成结果
+- [ ] 自动拼版（大版排样，含间距与咬口）
+- [ ] 印刷标记（色标、套准线、压痕线）
+- [ ] PDF 导出（含出血设置）
+- [ ] 自然语言参数输入（LLM 仅做参数解析，几何仍由本地引擎生成）
+- [ ] 更多袋型（三边封、中封、自立袋、四边封）
 
-- 图层：`PA_Dieline`（洋红实线）、`PA_Crease`（蓝虚线，一期空）、`PA_Bleed`（绿虚线）、`PA_Annotation`（黑色标注）、`PA_Artwork`（空白设计层）
-- 刀模/出血/标注图层自动锁定；`PA_Artwork` 可编辑
-- 文档名 `PA_` 前缀；重复生成只清理 `PA_` 图层，不动其他内容
-- “新建文档”按钮强制新建，避免覆盖当前 PA 文档
+## 兼容性
 
-## 已知限制
+- Illustrator 2020（CEP 9 / CSXS.9）
+- Illustrator 2021（CEP 10/11）
+- Windows 10/11
 
-- AI 2020 的文档 bleed 属性只读，无法脚本设置；本项目用“画板 = 刀模 + 出血 + 画板边缘出血线”表达，导出 PDF 时需在导出面板勾选“使用文档出血”或手动设置。
-- 未签名 CEP 扩展依赖 PlayerDebugMode；安装包可能触发 SmartScreen“未知发布者”，内部使用可接受。
-- CEP 弃用路线：Illustrator CEP 面板 2028-12 默认禁用、2029-12 移除；AI 2020 固定版本不受影响。
-- 一期不含：自动拼版、印刷标记（色标/套准）、PDF 导出、自然语言输入。
-- 样本无 45° 三角折线与独立压痕层（折角由制袋机完成），一期保持一致。
+Adobe 已公布 CEP 弃用路线：Illustrator CEP 面板 2028-12 默认禁用、2029-12 移除。固定版本的 Illustrator 2020/2021 不受影响。
 
-## 验收清单（Windows + AI 2020）
+## 免责声明
 
-1. 安装包运行完成，扩展目录存在，注册表值为 1
-2. 重启 AI，菜单出现“窗口 > 扩展功能 > 自动排版”
-3. 面板显示“引擎已加载”，输入 135/265/75/4.5 生成：
-   - 刀模 420 × 340，画板 429 × 349
-   - 侧片高 196.5，提手孔 70×20
-   - 5 个 PA_ 图层齐全，刀模为洋红实线、出血为绿虚线
-4. 修改袋宽为 150，画布自动重绘，刀模宽变为 450
-5. 与样本 `261204蛋白粉135x260+751kg.ai` 对比：主结构 420×340、侧片顶线、封边内框位置一致（误差 ≤1mm）
-6. 卸载后面板消失，扩展目录清理干净
+本项目为非官方工具，与 Adobe 无隶属关系。Adobe、Illustrator 是 Adobe Inc. 的商标。生成的刀模图仅供制版参考，投产前请与制袋厂确认工艺参数。
+
+## License
+
+[MIT](LICENSE)

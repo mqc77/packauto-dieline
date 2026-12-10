@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-30 -34 489 407" width="1200">
+<rect x="-30" y="-34" width="489" height="407" fill="#ffffff"/>
+<polygon points="0.00,349.00 429.00,349.00 429.00,0.00 0.00,0.00" fill="none" stroke="#2e9e5b" stroke-width="0.2" stroke-dasharray="1.5,1"/>
+<polygon points="4.50,269.50 79.50,269.50 79.50,73.00 4.50,73.00" fill="none" stroke="#e0007a" stroke-width="0.4"/>
+<polygon points="211.50,269.50 212.28,269.40 213.00,269.10 213.62,268.62 214.10,268.00 214.40,267.28 214.50,266.50 214.50,7.50 214.40,6.72 214.10,6.00 213.62,5.38 213.00,4.90 212.28,4.60 211.50,4.50 82.50,4.50 81.72,4.60 81.00,4.90 80.38,5.38 79.90,6.00 79.60,6.72 79.50,7.50 79.50,266.50 79.60,267.28 79.90,268.00 80.38,268.62 81.00,269.10 81.72,269.40 82.50,269.50" fill="none" stroke="#e0007a" stroke-width="0.4"/>
+<polygon points="214.50,269.50 289.50,269.50 289.50,73.00 214.50,73.00" fill="none" stroke="#e0007a" stroke-width="0.4"/>
+<polygon points="421.50,269.50 422.28,269.40 423.00,269.10 423.62,268.62 424.10,268.00 424.40,267.28 424.50,266.50 424.50,7.50 424.40,6.72 424.10,6.00 423.62,5.38 423.00,4.90 422.28,4.60 421.50,4.50 292.50,4.50 291.72,4.60 291.00,4.90 290.38,5.38 289.90,6.00 289.60,6.72 289.50,7.50 289.50,266.50 289.60,267.28 289.90,268.00 290.38,268.62 291.00,269.10 291.72,269.40 292.50,269.50" fill="none" stroke="#e0007a" stroke-width="0.4"/>
+<polygon points="79.50,344.50 214.50,344.50 214.50,269.50 79.50,269.50" fill="none" stroke="#e0007a" stroke-width="0.4"/>
+<polygon points="89.50,259.50 204.50,259.50 204.50,4.50 89.50,4.50" fill="none" stroke="#e0007a" stroke-width="0.32"/>
+<polygon points="299.50,259.50 414.50,259.50 414.50,4.50 299.50,4.50" fill="none" stroke="#e0007a" stroke-width="0.32"/>
+<polygon points="14.50,259.50 69.50,259.50 69.50,73.00 14.50,73.00" fill="none" stroke="#e0007a" stroke-width="0.32"/>
+<polygon points="224.50,259.50 279.50,259.50 279.50,73.00 224.50,73.00" fill="none" stroke="#e0007a" stroke-width="0.32"/>
+<polygon points="89.50,334.50 204.50,334.50 204.50,279.50 89.50,279.50" fill="none" stroke="#e0007a" stroke-width="0.32"/>
+<polyline points="79.50,73.00 214.50,73.00" fill="none" stroke="#e0007a" stroke-width="0.22"/>
+<polyline points="289.50,73.00 424.50,73.00" fill="none" stroke="#e0007a" stroke-width="0.22"/>
+<polyline points="79.50,67.00 214.50,67.00" fill="none" stroke="#e0007a" stroke-width="0.22"/>
+<polyline points="289.50,67.00 424.50,67.00" fill="none" stroke="#e0007a" stroke-width="0.22"/>
+<polyline points="79.50,61.00 214.50,61.00" fill="none" stroke="#e0007a" stroke-width="0.22"/>
+<polyline points="289.50,61.00 424.50,61.00" fill="none" stroke="#e0007a" stroke-width="0.22"/>
+<polygon points="172.00,34.50 174.59,34.16 177.00,33.16 179.07,31.57 180.66,29.50 181.66,27.09 182.00,24.50 182.00,24.50 181.66,21.91 180.66,19.50 179.07,17.43 177.00,15.84 174.59,14.84 172.00,14.50 122.00,14.50 119.41,14.84 117.00,15.84 114.93,17.43 113.34,19.50 112.34,21.91 112.00,24.50 112.00,24.50 112.34,27.09 113.34,29.50 114.93,31.57 117.00,33.16 119.41,34.16 122.00,34.50" fill="none" stroke="#e0007a" stroke-width="0.32"/>
+<polygon points="382.00,34.50 384.59,34.16 387.00,33.16 389.07,31.57 390.66,29.50 391.66,27.09 392.00,24.50 392.00,24.50 391.66,21.91 390.66,19.50 389.07,17.43 387.00,15.84 384.59,14.84 382.00,14.50 332.00,14.50 329.41,14.84 327.00,15.84 324.93,17.43 323.34,19.50 322.34,21.91 322.00,24.50 322.00,24.50 322.34,27.09 323.34,29.50 324.93,31.57 327.00,33.16 329.41,34.16 332.00,34.50" fill="none" stroke="#e0007a" stroke-width="0.32"/>
+<line x1="4.5" y1="-6" x2="424.5" y2="-6" stroke="#666" stroke-width="0.15"/>
+<line x1="4.5" y1="-4.5" x2="4.5" y2="-7.5" stroke="#666" stroke-width="0.15"/>
+<line x1="424.5" y1="-4.5" x2="424.5" y2="-7.5" stroke="#666" stroke-width="0.15"/>
+<line x1="4.5" y1="-15" x2="424.5" y2="-15" stroke="#666" stroke-width="0.15"/>
+<line x1="4.5" y1="-13.5" x2="4.5" y2="-16.5" stroke="#666" stroke-width="0.15"/>
+<line x1="79.5" y1="-13.5" x2="79.5" y2="-16.5" stroke="#666" stroke-width="0.15"/>
+<line x1="214.5" y1="-13.5" x2="214.5" y2="-16.5" stroke="#666" stroke-width="0.15"/>
+<line x1="289.5" y1="-13.5" x2="289.5" y2="-16.5" stroke="#666" stroke-width="0.15"/>
+<line x1="424.5" y1="-13.5" x2="424.5" y2="-16.5" stroke="#666" stroke-width="0.15"/>
+<line x1="0.5" y1="344.5" x2="0.5" y2="4.5" stroke="#666" stroke-width="0.15"/>
+<line x1="-1" y1="344.5" x2="2" y2="344.5" stroke="#666" stroke-width="0.15"/>
+<line x1="-1" y1="4.5" x2="2" y2="4.5" stroke="#666" stroke-width="0.15"/>
+<text x="214.50" y="-8.50" font-size="3.5" font-family="Microsoft YaHei, PingFang SC, sans-serif" text-anchor="middle" fill="#222">展开总宽 420</text>
+<text x="42.00" y="-17.50" font-size="3" font-family="Microsoft YaHei, PingFang SC, sans-serif" text-anchor="middle" fill="#222">侧 75</text>
+<text x="147.00" y="-17.50" font-size="3" font-family="Microsoft YaHei, PingFang SC, sans-serif" text-anchor="middle" fill="#222">前 135</text>
+<text x="252.00" y="-17.50" font-size="3" font-family="Microsoft YaHei, PingFang SC, sans-serif" text-anchor="middle" fill="#222">侧 75</text>
+<text x="357.00" y="-17.50" font-size="3" font-family="Microsoft YaHei, PingFang SC, sans-serif" text-anchor="middle" fill="#222">后 135</text>
+<text x="-1.50" y="174.50" font-size="3.5" font-family="Microsoft YaHei, PingFang SC, sans-serif" text-anchor="end" fill="#222">总高 340</text>
+<text x="4.50" y="355.00" font-size="3" font-family="Microsoft YaHei, PingFang SC, sans-serif" text-anchor="start" fill="#222">袋身 135×265  侧/底 75  封边 10  出血 4.5</text>
+<text x="4.50" y="359.00" font-size="3" font-family="Microsoft YaHei, PingFang SC, sans-serif" text-anchor="start" fill="#222">洋红实线 = 刀模/封边线　绿虚线 = 出血边界（画板边缘）</text>
+</svg>
