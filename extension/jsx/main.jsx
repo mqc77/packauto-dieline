@@ -10,16 +10,123 @@ if (typeof JSON === "undefined") {
     var JSON = {};
 }
 if (typeof JSON.parse !== "function") {
+    // 递归下降解析，不用 eval；仅接受面板传来的对象/数组结构
     JSON.parse = function (text) {
-        var t = String(text), v;
-        if (!/^\s*[\{\[]/.test(t)) {
-            throw new SyntaxError("JSON.parse: 不是对象或数组");
+        var s = String(text), i = 0;
+
+        function fail(msg) {
+            throw new SyntaxError("JSON.parse: " + msg + " at " + i);
         }
-        v = eval("(" + t + ")");
-        if (v === null || typeof v !== "object") {
-            throw new SyntaxError("JSON.parse: 结果不是对象或数组");
+
+        function skip() {
+            while (i < s.length && /\s/.test(s.charAt(i))) i++;
         }
-        return v;
+
+        function parseString() {
+            var out = "", c, hex;
+            i++;
+            while (i < s.length) {
+                c = s.charAt(i++);
+                if (c === "\"") return out;
+                if (c !== "\\") {
+                    out += c;
+                    continue;
+                }
+                c = s.charAt(i++);
+                if (c === "\"") out += "\"";
+                else if (c === "\\") out += "\\";
+                else if (c === "/") out += "/";
+                else if (c === "b") out += "\b";
+                else if (c === "f") out += "\f";
+                else if (c === "n") out += "\n";
+                else if (c === "r") out += "\r";
+                else if (c === "t") out += "\t";
+                else if (c === "u") {
+                    hex = s.substr(i, 4);
+                    i += 4;
+                    out += String.fromCharCode(parseInt(hex, 16));
+                } else {
+                    fail("非法转义");
+                }
+            }
+            fail("字符串未闭合");
+        }
+
+        function parseNumber() {
+            var start = i, c;
+            if (s.charAt(i) === "-") i++;
+            while (i < s.length) {
+                c = s.charAt(i);
+                if (c >= "0" && c <= "9") i++;
+                else break;
+            }
+            if (s.charAt(i) === ".") {
+                i++;
+                while (i < s.length && s.charAt(i) >= "0" && s.charAt(i) <= "9") i++;
+            }
+            if (s.charAt(i) === "e" || s.charAt(i) === "E") {
+                i++;
+                if (s.charAt(i) === "+" || s.charAt(i) === "-") i++;
+                while (i < s.length && s.charAt(i) >= "0" && s.charAt(i) <= "9") i++;
+            }
+            var n = Number(s.substring(start, i));
+            if (!isFinite(n)) fail("非法数字");
+            return n;
+        }
+
+        function parseValue() {
+            var c;
+            skip();
+            c = s.charAt(i);
+            if (c === "{") return parseObject();
+            if (c === "[") return parseArray();
+            if (c === "\"") return parseString();
+            if (c === "t") { i += 4; return true; }
+            if (c === "f") { i += 5; return false; }
+            if (c === "n") { i += 4; return null; }
+            return parseNumber();
+        }
+
+        function parseObject() {
+            var obj = {}, key, c;
+            i++;
+            skip();
+            if (s.charAt(i) === "}") { i++; return obj; }
+            while (true) {
+                skip();
+                if (s.charAt(i) !== "\"") fail("对象键必须是字符串");
+                key = parseString();
+                skip();
+                if (s.charAt(i) !== ":") fail("缺少冒号");
+                i++;
+                obj[key] = parseValue();
+                skip();
+                c = s.charAt(i);
+                if (c === ",") { i++; continue; }
+                if (c === "}") { i++; return obj; }
+                fail("对象未闭合");
+            }
+        }
+
+        function parseArray() {
+            var arr = [], c;
+            i++;
+            skip();
+            if (s.charAt(i) === "]") { i++; return arr; }
+            while (true) {
+                arr.push(parseValue());
+                skip();
+                c = s.charAt(i);
+                if (c === ",") { i++; continue; }
+                if (c === "]") { i++; return arr; }
+                fail("数组未闭合");
+            }
+        }
+
+        var result = parseValue();
+        skip();
+        if (i < s.length) fail("多余字符");
+        return result;
     };
 }
 if (typeof JSON.stringify !== "function") {
