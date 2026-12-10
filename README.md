@@ -106,7 +106,7 @@ flowchart LR
 
 依赖：Node 18+、NSIS 3.x（`makensis`）。
 
-- **Windows**：把便携版 NSIS 解压到 `tools/nsis/`（存在 `tools/nsis/makensis.exe` 即可），或安装 NSIS 后加入 PATH；也可用环境变量 `MAKENSIS` 指定路径。
+- **Windows**：把便携版 NSIS 解压到 `tools/nsis/`（存在 `tools/nsis/makensis.exe` 即可），或安装 NSIS 后加入 PATH。
 - **macOS**：`brew install makensis`，或确保 `makensis` 在 PATH 中。
 
 ```bash
